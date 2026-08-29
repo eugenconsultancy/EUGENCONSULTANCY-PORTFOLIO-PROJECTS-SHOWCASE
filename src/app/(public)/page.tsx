@@ -8,26 +8,26 @@ export default async function HomePage() {
   const latestProjects = await db.project.findMany({
     where: { status: "PUBLISHED" },
     orderBy: { createdAt: "desc" },
-    include: { images: true }, // include all images, not just main
+    include: { images: true },
     take: 6,
   });
 
   const featuredProjects = await db.project.findMany({
     where: { status: "PUBLISHED" },
     orderBy: { viewCount: "desc" },
-    include: { images: true }, // same here
+    include: { images: true },
     take: 10,
   });
 
   const experiences = profile
     ? (await db.experience.findMany({ where: { profileId: profile.id }, orderBy: { startDate: "desc" } })).map((exp) => ({
-        id: exp.id,
-        role: exp.title,
-        company: exp.company,
-        startDate: exp.startDate,
-        endDate: exp.endDate,
-        description: exp.description,
-      }))
+      id: exp.id,
+      role: exp.title,
+      company: exp.company,
+      startDate: exp.startDate,
+      endDate: exp.endDate,
+      description: exp.description,
+    }))
     : [];
 
   const dbCerts = await db.certification.findMany({
