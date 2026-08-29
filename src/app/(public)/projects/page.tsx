@@ -3,7 +3,7 @@ import { readingTime } from "@/lib/seo";
 import { ProjectsClient } from "./projects-client";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Projects — Eugen Consultancy",
@@ -24,8 +24,30 @@ type ProjectWithMeta = {
 export default async function ProjectsPage() {
   const projects = await db.project.findMany({
     where: { status: "PUBLISHED" },
-    orderBy: { displayOrder: "asc" },
-    include: { images: true },
+    orderBy: [
+      { displayOrder: "asc" },
+      { createdAt: "desc" },
+    ],
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      summary: true,
+      techStack: true,
+      viewCount: true,
+      body: true,
+      images: {
+        select: {
+          id: true,
+          filename: true,
+          alt: true,
+          isMain: true,
+        },
+        orderBy: {
+          isMain: "desc",
+        },
+      },
+    },
   });
 
   const projectsWithMeta: ProjectWithMeta[] = projects.map((p) => ({

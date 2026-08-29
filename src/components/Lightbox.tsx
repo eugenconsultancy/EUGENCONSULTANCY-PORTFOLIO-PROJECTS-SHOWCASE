@@ -26,6 +26,18 @@ export function Lightbox({ images, currentIndex, onClose, onPrev, onNext }: Prop
     [onClose, onPrev, onNext, hasPrev, hasNext]
   );
 
+  // Preload adjacent images for smoother navigation
+  useEffect(() => {
+    const preload = (index: number) => {
+      if (images[index]) {
+        const img = new window.Image();
+        img.src = images[index].src;
+      }
+    };
+    preload(currentIndex + 1);
+    preload(currentIndex - 1);
+  }, [currentIndex, images]);
+
   useEffect(() => {
     document.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
@@ -41,6 +53,9 @@ export function Lightbox({ images, currentIndex, onClose, onPrev, onNext }: Prop
     <div
       className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/95 backdrop-blur-xl"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Image preview"
     >
       {/* Image counter */}
       <div className="absolute top-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-white/10 backdrop-blur text-white text-sm font-medium">
@@ -62,7 +77,7 @@ export function Lightbox({ images, currentIndex, onClose, onPrev, onNext }: Prop
       {hasPrev && (
         <button
           onClick={(e) => { e.stopPropagation(); onPrev(); }}
-          className="absolute left-4 top-1/2 -translate-y-1/2 h-14 w-14 rounded-full bg-white/10 backdrop-blur border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition z-10"
+          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 h-11 w-11 sm:h-14 sm:w-14 rounded-full bg-white/10 backdrop-blur border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition z-10"
           aria-label="Previous"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -72,14 +87,14 @@ export function Lightbox({ images, currentIndex, onClose, onPrev, onNext }: Prop
       )}
 
       {/* Image container */}
-      <div className="relative max-w-[90vw] max-h-[85vh] w-full h-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-[92vw] h-[78vh] max-w-7xl" onClick={(e) => e.stopPropagation()}>
         <div className="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl">
           <Image
             src={current.src}
             alt={current.alt}
             fill
             className="object-contain"
-            sizes="(max-width: 768px) 100vw, 80vw"
+            sizes="92vw"
           />
         </div>
       </div>
@@ -88,7 +103,7 @@ export function Lightbox({ images, currentIndex, onClose, onPrev, onNext }: Prop
       {hasNext && (
         <button
           onClick={(e) => { e.stopPropagation(); onNext(); }}
-          className="absolute right-4 top-1/2 -translate-y-1/2 h-14 w-14 rounded-full bg-white/10 backdrop-blur border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition z-10"
+          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 h-11 w-11 sm:h-14 sm:w-14 rounded-full bg-white/10 backdrop-blur border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition z-10"
           aria-label="Next"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">

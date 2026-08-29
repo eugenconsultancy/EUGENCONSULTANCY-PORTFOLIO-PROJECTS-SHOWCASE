@@ -3,14 +3,12 @@ import { notFound } from "next/navigation";
 import { processMarkdownImages } from "@/lib/markdown";
 import { ProjectImagesRenderer } from "@/components/ProjectImagesRenderer";
 import { CommentSection } from "@/components/CommentSection";
-import { CaseStudySection } from "@/components/CaseStudySection";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { TableOfContents } from "@/components/TableOfContents";
 import { ReactionButtons } from "@/components/ReactionButtons";
 import { ShareButton } from "@/components/ShareButton";
 import { ViewCounter } from "@/components/ViewCounter";
 import { readingTime, projectJsonLd } from "@/lib/seo";
-import { ImageCarousel } from "@/components/ImageCarousel";
 import {
   ExternalLink,
   Layers,
@@ -19,15 +17,9 @@ import {
   Lightbulb,
   TrendingUp,
   BarChart3,
-  ThumbsUp,
-  Flame,
-  Sparkles,
-  Rocket,
-  Brain,
 } from "lucide-react";
 import type { Metadata } from "next";
 
-// ── Inline GitHub icon (lucide-react doesn't export one in your version) ──
 function GithubIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -79,11 +71,17 @@ export async function generateMetadata({
   });
   if (!project) return { title: "Not Found" };
 
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-  const imageUrl =
-    project.images.length > 0
-      ? `${project.images[0].filename}`
-      : `${baseUrl}/api/og?title=${encodeURIComponent(project.title)}&tech=`;
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXTAUTH_URL ||
+    "http://localhost:3000";
+
+  const rawImage = project.images[0]?.filename;
+  const imageUrl = rawImage
+    ? rawImage.startsWith("http")
+      ? rawImage
+      : `${baseUrl}${rawImage.startsWith("/") ? "" : "/"}${rawImage}`
+    : `${baseUrl}/api/og?title=${encodeURIComponent(project.title)}&tech=`;
 
   return {
     title: project.title,
@@ -104,7 +102,7 @@ export async function generateMetadata({
   };
 }
 
-// ─── Tech icon mapping ────────────────────────────────────────────────────────
+// Tech icon and color maps (unchanged)
 const TECH_ICONS: Record<string, string> = {
   React: "⚛",
   "Next.js": "▲",
@@ -159,7 +157,6 @@ function getTechIcon(tech: string) {
   return TECH_ICONS[tech.trim()] ?? "◉";
 }
 
-// ─── Dependency colour palette ────────────────────────────────────────────────
 const DEPENDENCY_COLOURS = [
   "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800",
   "bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-200 border-violet-200 dark:border-violet-800",
@@ -171,7 +168,6 @@ const DEPENDENCY_COLOURS = [
   "bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 border-orange-200 dark:border-orange-800",
 ];
 
-// ─── Metrics parsing with icon + label support ────────────────────────────────
 const METRIC_ICONS = [BarChart3, TrendingUp, Layers, BookOpen];
 
 function parseMetrics(raw: string): { value: string; label: string }[] {
@@ -184,7 +180,6 @@ function parseMetrics(raw: string): { value: string; label: string }[] {
       if (pipeIdx !== -1) {
         return { value: line.slice(0, pipeIdx).trim(), label: line.slice(pipeIdx + 1).trim() };
       }
-      // Support "value: label" colon format
       const colonIdx = line.indexOf(":");
       if (colonIdx !== -1) {
         return { value: line.slice(0, colonIdx).trim(), label: line.slice(colonIdx + 1).trim() };
@@ -197,7 +192,6 @@ function parseMetrics(raw: string): { value: string; label: string }[] {
     });
 }
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
 export default async function ProjectDetailPage({
   params,
   searchParams,
@@ -258,21 +252,16 @@ export default async function ProjectDetailPage({
         />
       )}
 
-      {/* ── Draft banner ── */}
       {project.status === "DRAFT" && (
         <div className="bg-yellow-100 dark:bg-yellow-800/30 text-yellow-800 dark:text-yellow-200 px-4 py-2 text-sm font-medium text-center">
           Preview mode — this project is not yet published.
         </div>
       )}
 
-      {/* ── Consistent max-width container across ALL sections ── */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-16 space-y-10">
-
-        {/* ══════════════════════════════════════════════════════════════════════
-            HERO
-        ══════════════════════════════════════════════════════════════════════ */}
+        {/* HERO */}
         <section
-          className="relative overflow-hidden rounded-3xl"
+          className="relative overflow-hidden rounded-3xl scroll-mt-28"
           style={{
             background: "linear-gradient(135deg, #0f0f1e 0%, #12082b 50%, #0a1628 100%)",
             border: "1px solid rgba(99,102,241,0.25)",
@@ -289,7 +278,6 @@ export default async function ProjectDetailPage({
             </p>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-              {/* Left: text */}
               <div className="space-y-5">
                 <h1
                   className="text-3xl md:text-4xl font-extrabold tracking-tight leading-[1.1]"
@@ -301,7 +289,6 @@ export default async function ProjectDetailPage({
                   {project.summary}
                 </p>
 
-                {/* Meta row */}
                 <div className="flex flex-wrap items-center gap-3 text-sm" style={{ color: "rgba(148,163,184,0.8)" }}>
                   <ViewCounter slug={project.slug} initialCount={project.viewCount} />
                   <span className="opacity-40">·</span>
@@ -313,7 +300,6 @@ export default async function ProjectDetailPage({
                   </div>
                 </div>
 
-                {/* ── KPI stats — compact horizontal cards ── */}
                 {kpis.length > 0 && (
                   <div className="grid grid-cols-2 gap-2.5 pt-1">
                     {kpis.slice(0, 4).map((kpi, i) => {
@@ -347,7 +333,6 @@ export default async function ProjectDetailPage({
                   </div>
                 )}
 
-                {/* CTA buttons — ONE set, sidebar removed below */}
                 <div className="flex flex-wrap gap-3 pt-1">
                   {project.liveUrl && (
                     <a
@@ -376,12 +361,10 @@ export default async function ProjectDetailPage({
                 </div>
               </div>
 
-              {/* Right: main screenshot */}
               {mainImage && (
                 <div className="relative">
                   <div className="absolute inset-0 rounded-2xl" style={{ background: "linear-gradient(135deg, rgba(99,102,241,0.3), rgba(139,92,246,0.3))", filter: "blur(24px)", transform: "scale(0.95) translateY(8px)" }} />
                   <div className="relative overflow-hidden rounded-2xl" style={{ border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 24px 48px rgba(0,0,0,0.5)" }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={mainImage.src} alt={mainImage.alt} className="w-full object-cover" style={{ maxHeight: "300px" }} />
                     <div className="absolute inset-x-0 bottom-0 h-16" style={{ background: "linear-gradient(to top, rgba(12,8,30,0.6), transparent)" }} />
                   </div>
@@ -391,35 +374,10 @@ export default async function ProjectDetailPage({
           </div>
         </section>
 
-        {/* ══════════════════════════════════════════════════════════════════════
-            REACTION PILLS — Lucide icon row (replaces emoji-only display)
-        ══════════════════════════════════════════════════════════════════════ */}
-        <section className="flex flex-wrap gap-2 items-center">
-          {[
-            { icon: ThumbsUp, label: "Like", color: "#60a5fa", bg: "rgba(59,130,246,0.12)", border: "rgba(59,130,246,0.25)" },
-            { icon: Flame, label: "Hot", color: "#fb923c", bg: "rgba(249,115,22,0.12)", border: "rgba(249,115,22,0.25)" },
-            { icon: Sparkles, label: "Amazing", color: "#c084fc", bg: "rgba(192,132,252,0.12)", border: "rgba(192,132,252,0.25)" },
-            { icon: Rocket, label: "Launch", color: "#34d399", bg: "rgba(52,211,153,0.12)", border: "rgba(52,211,153,0.25)" },
-            { icon: Brain, label: "Insightful", color: "#fbbf24", bg: "rgba(251,191,36,0.12)", border: "rgba(251,191,36,0.25)" },
-          ].map(({ icon: Icon, label, color, bg, border }) => (
-            <button
-              key={label}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all hover:scale-105 hover:shadow-md cursor-pointer"
-              style={{ background: bg, border: `1px solid ${border}`, color }}
-              aria-label={`React with ${label}`}
-            >
-              <Icon size={13} />
-              <span>{label}</span>
-              <span className="opacity-60 ml-0.5">0</span>
-            </button>
-          ))}
-        </section>
-
-        {/* ══════════════════════════════════════════════════════════════════════
-            TECH STACK — compact pill grid (no longer a tall section)
-        ══════════════════════════════════════════════════════════════════════ */}
+        {/* TECH STACK */}
         <section
-          className="rounded-2xl p-5 md:p-6"
+          id="tech-stack"
+          className="scroll-mt-28 rounded-2xl p-5 md:p-6"
           style={{ background: "linear-gradient(135deg, rgba(15,23,42,0.8) 0%, rgba(30,27,75,0.4) 100%)", border: "1px solid rgba(99,102,241,0.15)", backdropFilter: "blur(12px)" }}
         >
           <h2 className="text-[11px] font-bold tracking-[0.2em] uppercase mb-4" style={{ color: "rgba(129,140,248,0.7)" }}>
@@ -443,19 +401,17 @@ export default async function ProjectDetailPage({
           </div>
         </section>
 
-        {/* ══════════════════════════════════════════════════════════════════════
-            FRAMEWORK RATIONALE — compact grid layout (was a long vertical block)
-        ══════════════════════════════════════════════════════════════════════ */}
+        {/* FRAMEWORK RATIONALE */}
         {project.frameworkRationale && (
           <section
-            className="rounded-2xl p-5 md:p-6"
+            id="architecture"
+            className="scroll-mt-28 rounded-2xl p-5 md:p-6"
             style={{ background: "linear-gradient(135deg, rgba(15,23,42,0.8) 0%, rgba(30,27,75,0.4) 100%)", border: "1px solid rgba(99,102,241,0.15)" }}
           >
             <h2 className="text-[11px] font-bold tracking-[0.2em] uppercase mb-4 flex items-center gap-2" style={{ color: "rgba(129,140,248,0.7)" }}>
               <Layers size={13} style={{ color: "rgba(129,140,248,0.7)" }} />
               Why This Stack?
             </h2>
-            {/* Split rationale into sentences and lay them in a 2-col grid */}
             {(() => {
               const sentences = project.frameworkRationale!
                 .split(/(?<=[.!?])\s+/)
@@ -482,48 +438,20 @@ export default async function ProjectDetailPage({
           </section>
         )}
 
-        {/* ══════════════════════════════════════════════════════════════════════
-            IMAGE GALLERY
-        ══════════════════════════════════════════════════════════════════════ */}
-        {imageList.length > 1 && (
-          <section className="space-y-3">
-            <h2 className="text-[11px] font-bold tracking-[0.2em] uppercase" style={{ color: "rgba(129,140,248,0.7)" }}>
-              Gallery
-            </h2>
-            {imageList.length >= 3 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {imageList.map((img, i) => (
-                  <div
-                    key={img.src}
-                    className={`relative overflow-hidden rounded-2xl group ${i === 0 ? "col-span-2 row-span-2" : ""}`}
-                    style={{ border: "1px solid rgba(255,255,255,0.06)", boxShadow: "0 8px 32px rgba(0,0,0,0.4)", aspectRatio: i === 0 ? "16/9" : "4/3" }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img.src} alt={img.alt} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%)" }}>
-                      <span className="text-white text-xs font-medium opacity-80">{img.alt}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <ImageCarousel images={imageList} />
-            )}
-          </section>
-        )}
-
-        {/* ══════════════════════════════════════════════════════════════════════
-            BODY CONTENT — article + TOC sidebar
-            Sidebar no longer has duplicate project-links card (removed redundancy)
-        ══════════════════════════════════════════════════════════════════════ */}
+        {/* BODY + TOC */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_240px] gap-8">
-          <article className="rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xl shadow-gray-200/50 dark:shadow-black/20 p-6 md:p-10">
+          <article
+            id="case-study"
+            className="scroll-mt-28 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xl shadow-gray-200/50 dark:shadow-black/20 p-6 md:p-10"
+          >
             <div className="prose prose-lg dark:prose-invert max-w-none prose-headings:text-gray-900 dark:prose-headings:text-white prose-a:text-blue-600 dark:prose-a:text-blue-400">
+              <h2 id="overview" className="scroll-mt-28">
+                Project Overview
+              </h2>
               <ProjectImagesRenderer content={processedBody} images={imageList} />
             </div>
           </article>
 
-          {/* Sidebar — TOC only; project links removed (available in hero) */}
           <aside className="space-y-4">
             <div className="sticky top-24">
               <TableOfContents content={processedBody} />
@@ -531,12 +459,11 @@ export default async function ProjectDetailPage({
           </aside>
         </div>
 
-        {/* ══════════════════════════════════════════════════════════════════════
-            DEPENDENCIES
-        ══════════════════════════════════════════════════════════════════════ */}
+        {/* DEPENDENCIES */}
         {deps.length > 0 && (
           <section
-            className="rounded-2xl p-5 md:p-6"
+            id="dependencies"
+            className="scroll-mt-28 rounded-2xl p-5 md:p-6"
             style={{ background: "linear-gradient(135deg, rgba(15,23,42,0.8) 0%, rgba(30,27,75,0.4) 100%)", border: "1px solid rgba(99,102,241,0.15)" }}
           >
             <h2 className="text-[11px] font-bold tracking-[0.2em] uppercase mb-4" style={{ color: "rgba(129,140,248,0.7)" }}>
@@ -555,17 +482,14 @@ export default async function ProjectDetailPage({
           </section>
         )}
 
-        {/* ══════════════════════════════════════════════════════════════════════
-            CASE STUDY — horizontal 3-col row, compact (not tall vertical cards)
-        ══════════════════════════════════════════════════════════════════════ */}
+        {/* CASE STUDY RESULTS */}
         {(project.problem || project.approach || project.result) && (
-          <section className="space-y-5">
+          <section id="results" className="scroll-mt-28 space-y-5">
             <h2 className="text-[11px] font-bold tracking-[0.2em] uppercase flex items-center gap-2" style={{ color: "rgba(129,140,248,0.7)" }}>
               <BookOpen size={13} style={{ color: "rgba(129,140,248,0.7)" }} />
               Case Study
             </h2>
 
-            {/* Horizontal compact cards — equal height, side by side */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {project.problem && (
                 <div
@@ -616,12 +540,10 @@ export default async function ProjectDetailPage({
               )}
             </div>
 
-            {/* Before / After images */}
             {(project.beforeImage || project.afterImage) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {project.beforeImage && (
                   <div className="rounded-2xl overflow-hidden relative" style={{ border: "1px solid rgba(239,68,68,0.2)" }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={project.beforeImage.filename} alt="Before" className="w-full object-cover" />
                     <span className="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1" style={{ background: "rgba(127,29,29,0.8)", color: "#fca5a5", border: "1px solid rgba(239,68,68,0.3)", backdropFilter: "blur(8px)" }}>
                       <AlertTriangle size={11} /> Before
@@ -630,7 +552,6 @@ export default async function ProjectDetailPage({
                 )}
                 {project.afterImage && (
                   <div className="rounded-2xl overflow-hidden relative" style={{ border: "1px solid rgba(16,185,129,0.2)" }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={project.afterImage.filename} alt="After" className="w-full object-cover" />
                     <span className="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1" style={{ background: "rgba(6,78,59,0.8)", color: "#6ee7b7", border: "1px solid rgba(16,185,129,0.3)", backdropFilter: "blur(8px)" }}>
                       <TrendingUp size={11} /> After
@@ -640,7 +561,6 @@ export default async function ProjectDetailPage({
               </div>
             )}
 
-            {/* Remaining KPIs (beyond the 4 shown in hero) */}
             {kpis.length > 4 && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {kpis.slice(4).map((kpi, i) => {
@@ -661,27 +581,14 @@ export default async function ProjectDetailPage({
                 })}
               </div>
             )}
-
-            {/* Hidden fallback */}
-            <div className="hidden">
-              <CaseStudySection
-                problem={project.problem || ""}
-                approach={project.approach || ""}
-                result={project.result || ""}
-                metrics={project.metrics || ""}
-                beforeImage={project.beforeImage ? `${project.beforeImage.filename}` : undefined}
-                afterImage={project.afterImage ? `${project.afterImage.filename}` : undefined}
-              />
-            </div>
           </section>
         )}
 
-        {/* ══════════════════════════════════════════════════════════════════════
-            COMMENTS
-        ══════════════════════════════════════════════════════════════════════ */}
+        {/* COMMENTS */}
         {project.status === "PUBLISHED" && (
           <section
-            className="rounded-3xl p-6 md:p-10"
+            id="comments"
+            className="scroll-mt-28 rounded-3xl p-6 md:p-10"
             style={{ background: "linear-gradient(135deg, rgba(15,23,42,0.8) 0%, rgba(30,27,75,0.4) 100%)", border: "1px solid rgba(99,102,241,0.15)" }}
           >
             <CommentSection projectId={project.id} />
