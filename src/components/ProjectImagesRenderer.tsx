@@ -5,6 +5,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import rehypeSlug from "rehype-slug";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
 import { Lightbox } from "./Lightbox";
 import { ZoomIn, Expand } from "lucide-react";
 import { CodeModal } from "./CodeModal";
@@ -116,7 +118,12 @@ export function ProjectImagesRenderer({
       <div className="prose prose-lg dark:prose-invert max-w-none">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeHighlight, rehypeSlug]}
+          rehypePlugins={[
+            rehypeHighlight,
+            rehypeSlug,
+            rehypeRaw,          // allow HTML in markdown
+            rehypeSanitize,      // sanitize the HTML to prevent XSS
+          ]}
           components={{
             code: CodeRenderer,
             img: ImageRenderer,
