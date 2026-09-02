@@ -205,6 +205,11 @@ export function MarkdownEditor({ value, onChange }: Props) {
     },
   ];
 
+  // Sanitize preview content to automatically strip out any embedded <style>...</style> blocks
+  const sanitizedPreviewValue = typeof value === 'string'
+    ? value.replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+    : value;
+
   return (
     <div
       className={`
@@ -299,13 +304,13 @@ export function MarkdownEditor({ value, onChange }: Props) {
               {value.trim() ? (
                 <div
                   className="prose prose-gray dark:prose-invert max-w-none
-                              prose-headings:font-bold prose-headings:tracking-tight
-                              prose-p:leading-7 prose-p:text-gray-600 dark:prose-p:text-gray-300
-                              prose-a:text-blue-600 dark:prose-a:text-blue-400
-                              prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em]
-                              prose-blockquote:border-l-blue-400 prose-blockquote:text-gray-500 dark:prose-blockquote:text-gray-400
-                              prose-strong:text-gray-900 dark:prose-strong:text-white"
-                  dangerouslySetInnerHTML={{ __html: value }}
+                             prose-headings:font-bold prose-headings:tracking-tight
+                             prose-p:leading-7 prose-p:text-gray-600 dark:prose-p:text-gray-300
+                             prose-a:text-blue-600 dark:prose-a:text-blue-400
+                             prose-code:bg-gray-100 dark:prose-code:bg-gray-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em]
+                             prose-blockquote:border-l-blue-400 prose-blockquote:text-gray-500 dark:prose-blockquote:text-gray-400
+                             prose-strong:text-gray-900 dark:prose-strong:text-white"
+                  dangerouslySetInnerHTML={{ __html: sanitizedPreviewValue }}
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center py-16 gap-3 text-gray-300 dark:text-gray-600">
@@ -324,9 +329,9 @@ export function MarkdownEditor({ value, onChange }: Props) {
             {/* Gutter strip */}
             <div
               className="hidden sm:flex flex-col items-end pt-4 pb-4 select-none
-                          bg-gray-50/80 dark:bg-[#0a0d13] border-r border-gray-100 dark:border-gray-800/80
-                          text-[11px] font-mono text-gray-300 dark:text-gray-700 leading-7
-                          min-w-[2.75rem] px-2 overflow-hidden"
+                        bg-gray-50/80 dark:bg-[#0a0d13] border-r border-gray-100 dark:border-gray-800/80
+                        text-[11px] font-mono text-gray-300 dark:text-gray-700 leading-7
+                        min-w-[2.75rem] px-2 overflow-hidden"
               aria-hidden="true"
             >
               {Array.from({ length: Math.max(stats.lines + 5, 20) }, (_, i) => (
@@ -362,8 +367,8 @@ export function MarkdownEditor({ value, onChange }: Props) {
 
       {/* ══ Status Bar ══ */}
       <div className="flex-shrink-0 flex items-center justify-between px-4 py-1.5
-                      bg-gray-50/80 dark:bg-gray-900/80
-                      border-t border-gray-100 dark:border-gray-700/50">
+                    bg-gray-50/80 dark:bg-gray-900/80
+                    border-t border-gray-100 dark:border-gray-700/50">
         {/* Left: hint */}
         <div className="flex items-center gap-1.5 text-[11px] text-gray-400 dark:text-gray-500">
           <Info size={11} className="flex-shrink-0" />
@@ -396,8 +401,8 @@ export function MarkdownEditor({ value, onChange }: Props) {
           {/* Mode badge */}
           <span
             className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider border ${preview
-                ? "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-800/40"
-                : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700"
+              ? "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-800/40"
+              : "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700"
               }`}
           >
             {preview ? "Preview" : "Markdown"}
