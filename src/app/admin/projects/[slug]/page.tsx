@@ -40,8 +40,8 @@ export default async function EditProjectPage({
   const isPublished = project.status === "PUBLISHED";
 
   const previewHref = `/projects/${project.slug}${!isPublished && project.previewToken
-      ? `?preview=${project.previewToken}`
-      : ""
+    ? `?preview=${project.previewToken}`
+    : ""
     }`;
 
   return (
@@ -68,12 +68,12 @@ export default async function EditProjectPage({
         </span>
       </nav>
 
-      {/* ── Sticky action bar ── */}
+      {/* ── Sticky action bar (updated per Issue B) ── */}
       <div className="sticky top-4 z-30">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl px-4 py-3 rounded-2xl border border-gray-200/80 dark:border-gray-700/80 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl px-4 py-3 rounded-2xl border border-gray-200/80 dark:border-gray-700/80 shadow-sm">
 
           {/* left — status + title */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
             <span
               className={[
                 "shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide",
@@ -95,25 +95,25 @@ export default async function EditProjectPage({
             </h1>
           </div>
 
-          {/* right — actions */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* right — actions with full responsiveness */}
+          <div className="flex items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-gray-800">
             {/* Preview */}
             <a
               href={previewHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Preview
             </a>
 
-            {/* Delete — with a confirmation wrapper pattern */}
-            <form action={deleteProjectByForm}>
+            {/* Delete */}
+            <form action={deleteProjectByForm} className="flex-1 sm:flex-none">
               <input type="hidden" name="slug" value={project.slug} />
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Delete
